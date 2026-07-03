@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+  <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3a2e"/><stop offset="1" stop-color="#33502f"/></linearGradient></defs>
+  <rect width="1200" height="900" fill="url(#g2)"/>
+  <rect x="24" y="24" width="1152" height="852" fill="none" stroke="#ffffff33" stroke-width="3" stroke-dasharray="14 10"/>
+  <text x="600" y="410" text-anchor="middle" font-family="monospace" font-size="120" fill="#ffffff2e">02</text>
+  <text x="600" y="490" text-anchor="middle" font-family="monospace" font-size="34" fill="#ffffffaa">the bird that started it</text>
+  <text x="600" y="545" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff66">placeholder — drop your photo at /public/hobbies/photo-2.jpg</text>
+</svg>
