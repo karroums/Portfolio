@@ -60,6 +60,7 @@ function CameraBack({ index, onClose, onStep }) {
           <div className="cam-data mono">
             <p className="cam-title">▸ {p.title}</p>
             <div className="cam-specs">
+              <span className="k">DATE</span><span className="v">{p.date}</span>
               <span className="k">CAMERA</span><span className="v">{p.camera}</span>
               <span className="k">LENS</span><span className="v">{p.lens}</span>
               <span className="k">FILM</span><span className="v">{p.film}</span>
@@ -172,71 +173,182 @@ function CameraBack({ index, onClose, onStep }) {
 }
 
 export default function Hobbies() {
-  const zoomRef = useRef(null);
-  const gridRef = useRef(null);
+  const runwayRef = useRef(null);
+  const filmClipRef = useRef(null);
+  const filmRef = useRef(null);
   const [sel, setSel] = useState(null);
-  // measured center of the first photo, as a fraction of the grid box —
-  // used so the zoom starts perfectly centered on that frame
-  const [origin, setOrigin] = useState({ ox: 1 / 6, oy: 1 / 4 });
-  const { scrollYProgress } = useScroll({ target: zoomRef, offset: ["start start", "end end"] });
+  const [filmShift, setFilmShift] = useState(700); // px the film strip travels left
+  const { scrollYProgress } = useScroll({ target: runwayRef, offset: ["start start", "end end"] });
 
   useEffect(() => {
     const measure = () => {
-      const grid = gridRef.current;
-      const shot = grid && grid.querySelector(".shot");
-      if (!grid || !shot || !grid.offsetWidth || !grid.offsetHeight) return;
-      setOrigin({
-        ox: (shot.offsetLeft + shot.offsetWidth / 2) / grid.offsetWidth,
-        oy: (shot.offsetTop + shot.offsetHeight / 2) / grid.offsetHeight,
-      });
+      const clip = filmClipRef.current;
+      const strip = filmRef.current;
+      if (!clip || !strip) return;
+      setFilmShift(Math.max(0, strip.scrollWidth - clip.clientWidth + 40));
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  // start zoomed into the first frame, ease out to the full contact sheet.
-  // translate keeps that frame in the middle of the screen while zoomed.
-  const scale = useTransform(scrollYProgress, [0, 0.72], [2.9, 1]);
-  const x = useTransform(scrollYProgress, [0, 0.72], [`${(0.5 - origin.ox) * 100}%`, "0%"]);
-  const y = useTransform(scrollYProgress, [0, 0.72], [`${(0.5 - origin.oy) * 100}%`, "0%"]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
-  const clickHintOpacity = useTransform(scrollYProgress, [0.6, 0.8], [0, 1]);
+  // film strip: slight zoom-out first, then the roll advances leftward
+  const filmScale = useTransform(scrollYProgress, [0, 0.2], [1.35, 1]);
+  const filmX = useTransform(scrollYProgress, [0.2, 1], [0, -filmShift]);
+  // music staff: slides in from the right, then drifts the other way
+  const musicX = useTransform(scrollYProgress, [0.15, 0.55, 1], ["92%", "0%", "-5%"]);
+  const musicOpacity = useTransform(scrollYProgress, [0.12, 0.3], [0, 1]);
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
 
   const step = (d) => setSel((s) => (s + d + hobbies.photos.length) % hobbies.photos.length);
 
+  const miles = hobbies.running.miles;
+  const conversions = [
+    { v: `${((miles / 24901) * 100).toFixed(1)}%`, k: "around the globe" },
+    { v: `${((miles / 238855) * 100).toFixed(2)}%`, k: "of the way to the moon" },
+    { v: `${((miles / 5430) * 100).toFixed(0)}%`, k: "of the way home · Boston → Beirut" },
+    { v: `${(miles / 26.2).toFixed(0)}`, k: "marathons, technically" },
+  ];
+
   return (
-    <section id="hobbies" style={{ paddingBottom: 0 }}>
+    <section id="hobbies">
       <div className="wrap">
         <Reveal>
           <p className="sec-label">§ 06 / off the clock</p>
-          <h2 className="sec-title">{hobbies.heading}</h2>
-          <p className="sec-note">◢ {hobbies.sub}</p>
+          <h2 className="sec-title" style={{ marginBottom: 20 }}>{hobbies.heading}</h2>
+          <p className="sec-note" style={{ marginBottom: 8 }}>◢ {hobbies.sub}</p>
         </Reveal>
       </div>
 
-      {/* tall scroll runway; the sticky viewport zooms the contact sheet out */}
-      <div ref={zoomRef} className="runway">
+      {/* sticky scene: camera bag stays pinned while both strips travel */}
+      <div ref={runwayRef} className="runway">
         <div className="viewport">
-          <motion.div
-            ref={gridRef}
-            className="sheet-grid"
-            style={{ scale, x, y, transformOrigin: `${origin.ox * 100}% ${origin.oy * 100}%` }}
-          >
-            {hobbies.photos.map((p, i) => (
-              <button key={p.src} type="button" className="shot" onClick={() => setSel(i)} title={p.title}>
-                <img src={p.src} alt={p.title} loading="lazy" />
-                <span className="shot-cap mono">
-                  <span className="amber">▸</span> {p.title}
+          {/* the camera bag — big, always visible */}
+          <div className="bag mono">
+            <span className="bag-title">📸 THE CAMERA BAG</span>
+            <span className="bag-gear">
+              {hobbies.gear.map((g) => (
+                <span key={g} className="bag-chip">{g}</span>
+              ))}
+            </span>
+            <span className="bag-loaded"><i className="bag-dot" /> LOADED: {hobbies.loaded.toUpperCase()}</span>
+          </div>
+
+          {/* top strip: photography, advancing leftward */}
+          <div className="clip" ref={filmClipRef}>
+            <motion.div
+              ref={filmRef}
+              className="strip"
+              style={{ scale: filmScale, x: filmX, transformOrigin: "0% 50%" }}
+            >
+              <span className="roll mono" aria-hidden="true">{hobbies.roll} · {hobbies.loaded.toUpperCase()} · 36 EXP</span>
+              <div className="perf" aria-hidden="true">
+                {Array.from({ length: 60 }, (_, i) => <i key={i} />)}
+              </div>
+              <div className="frames">
+                {hobbies.photos.map((p, i) => (
+                  <div key={p.src} className="cell">
+                    <span className="edge mono" aria-hidden="true">
+                      <span>{hobbies.loaded.toUpperCase()}</span>
+                      <b>▸ {String(i + 1).padStart(2, "0")}A</b>
+                    </span>
+                    <button type="button" className="shot" onClick={() => setSel(i)} title={p.title}>
+                      <img src={p.src} alt={p.title} loading="lazy" />
+                    </button>
+                    <span className="cap mono">
+                      <span className="cap-title">{p.title}</span>
+                      <span className="cap-meta">{p.camera} · {p.date}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="perf" aria-hidden="true">
+                {Array.from({ length: 60 }, (_, i) => <i key={i} />)}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* bottom strip: instruments as notes on a staff, entering from the right */}
+          <motion.div className="staff" style={{ x: musicX, opacity: musicOpacity }}>
+            <div className="staff-lines" aria-hidden="true">
+              <i /><i /><i /><i /><i />
+            </div>
+            <span className="clef" aria-hidden="true">𝄞</span>
+            {hobbies.instruments.map((inst, i) => (
+              <div key={inst.src} className={`note-ph ${i % 2 ? "low" : "high"}`}>
+                <span className="note-img">
+                  <img src={inst.src} alt={inst.title} loading="lazy" />
+                  <i className="stem" aria-hidden="true" />
                 </span>
-                <span className="shot-no mono">{String(i + 1).padStart(2, "0")}</span>
-              </button>
+                <span className="note-cap mono">
+                  <b>{inst.title}</b>
+                  <em>{inst.note}</em>
+                </span>
+              </div>
             ))}
           </motion.div>
 
           <motion.p className="hint mono" style={{ opacity: hintOpacity }}>{hobbies.hint}</motion.p>
-          <motion.p className="hint click mono" style={{ opacity: clickHintOpacity }}>{hobbies.clickHint}</motion.p>
         </div>
+      </div>
+
+      {/* field notes: the bird you scroll away to, then the runner scares it off */}
+      <div className="wrap">
+        <Reveal>
+          <div className="field">
+            <div className="field-head mono">
+              <span className="amber">◢ FIELD NOTES</span>
+              <span className="dim">birding log × running odometer</span>
+            </div>
+
+            <div className="field-grid">
+              <div className="bird-card">
+                <div className="polaroid">
+                  <img src={hobbies.bird.photo} alt={hobbies.bird.name} loading="lazy" />
+                  <span className="mono pol-cap">{hobbies.bird.where} · {hobbies.bird.when}</span>
+                  <i className="tape" aria-hidden="true" />
+                </div>
+                <div className="bc-info">
+                  <p className="mono bc-label dim">⚑ {hobbies.bird.label.toUpperCase()}</p>
+                  <p className="bc-name">{hobbies.bird.name}</p>
+                  <p className="mono bc-latin dim">{hobbies.bird.latin}</p>
+                </div>
+              </div>
+
+              <div className="trackside">
+                <div className="odo-wrap">
+                  <p className="mono odo-label dim">RUNNING ODOMETER — {hobbies.running.note.toUpperCase()}</p>
+                  <div className="odo" aria-label={`${miles} miles`}>
+                    {String(miles).split("").map((d, i) => (
+                      <span key={i} className="odo-digit mono">
+                        {/* each column rolls from 0 up to its digit */}
+                        <motion.span
+                          className="odo-col"
+                          initial={{ y: 0 }}
+                          whileInView={{ y: -(Number(d) * 44) }}
+                          viewport={{ once: true, margin: "-80px" }}
+                          transition={{ delay: 0.35 + i * 0.22, type: "spring", stiffness: 52, damping: 13 }}
+                        >
+                          {"0123456789".split("").map((n) => (
+                            <b key={n}>{n}</b>
+                          ))}
+                        </motion.span>
+                      </span>
+                    ))}
+                    <span className="odo-unit mono">MI</span>
+                  </div>
+                </div>
+                <div className="rs-chips">
+                  {conversions.map((c) => (
+                    <span key={c.k} className="rs-chip mono">
+                      <b>{c.v}</b> {c.k}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
       <AnimatePresence>
@@ -244,52 +356,142 @@ export default function Hobbies() {
       </AnimatePresence>
 
       <style jsx>{`
-        .runway { height: 280vh; position: relative; }
+        .runway { height: 300vh; position: relative; }
         .viewport {
           position: sticky; top: 0; height: 100vh;
           overflow: hidden;
-          display: flex; align-items: center; justify-content: center;
+          display: flex; flex-direction: column;
+          justify-content: center;
+          gap: 24px;
+          padding-top: 62px;
         }
-        /* motion.* elements don't get styled-jsx scope classes — use :global */
-        :global(#hobbies .sheet-grid) {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: clamp(10px, 1.6vw, 20px);
-          width: min(1150px, 92vw);
+
+        /* ——— the camera bag ——— */
+        .bag {
+          display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+          width: min(1360px, 94vw);
+          margin: 0 auto;
+          padding: 16px 26px;
+          border: 1.5px solid var(--accent);
+          border-radius: 14px;
+          background: color-mix(in srgb, var(--accent) 6%, var(--bg-soft));
+          box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 0 22px color-mix(in srgb, var(--accent) 6%, transparent);
+        }
+        .bag-title { font-size: clamp(15px, 1.6vw, 20px); font-weight: 700; letter-spacing: 0.16em; color: var(--accent); }
+        .bag-gear { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; }
+        .bag-chip {
+          font-size: clamp(12px, 1.2vw, 15px);
+          padding: 8px 18px;
+          border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+          border-radius: 999px;
+          color: var(--ink);
+          background: var(--panel);
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .bag-chip:hover { transform: translateY(-2px); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+        .bag-loaded { display: inline-flex; align-items: center; gap: 9px; font-size: clamp(12px, 1.2vw, 15px); letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+        .bag-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: bagPulse 1.6s ease-in-out infinite; }
+        @keyframes bagPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        /* ——— film strip (top) ——— */
+        .clip { width: min(1360px, 94vw); margin: 0 auto; overflow: visible; }
+        :global(#hobbies .strip) {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+          width: max-content;
+          background: linear-gradient(180deg, #1a150f, #15110c);
+          border-radius: 10px;
+          padding: 9px 24px 11px;
+          box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6), inset 0 0 46px rgba(0, 0, 0, 0.45);
           will-change: transform;
         }
+        .roll {
+          position: absolute;
+          bottom: -24px; left: 6px;
+          font-size: 10.5px;
+          letter-spacing: 0.2em;
+          color: #b98a3f;
+        }
+        .perf { display: flex; justify-content: space-between; padding: 0 3px; gap: 14px; }
+        .perf i {
+          width: 13px; height: 9px;
+          border-radius: 2.5px;
+          background: #05060a;
+          box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+          flex-shrink: 0;
+        }
+        .frames { display: flex; gap: 14px; }
+        .cell { width: clamp(180px, 26vh, 300px); flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
+        .edge {
+          display: flex; justify-content: space-between; gap: 6px;
+          font-size: 9px; letter-spacing: 0.16em;
+          color: #c47a1f;
+          white-space: nowrap; overflow: hidden;
+        }
+        .edge b { color: #e8b45e; font-weight: 400; }
         .shot {
           position: relative;
-          border: 1px solid var(--line);
-          border-radius: 8px;
+          border: none;
+          border-radius: 3px;
           overflow: hidden;
           padding: 0;
-          background: var(--panel);
+          background: #000;
           cursor: pointer;
-          aspect-ratio: 4 / 3;
-          transition: border-color 0.25s;
+          aspect-ratio: 3 / 2;
+          filter: saturate(1.06) contrast(1.03);
         }
-        .shot:hover { border-color: var(--accent); }
+        .shot::after {
+          content: "";
+          position: absolute; inset: 0;
+          box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+          pointer-events: none;
+          transition: box-shadow 0.25s;
+        }
+        .shot:hover::after { box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5), inset 0 0 0 2px var(--accent); }
         .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
-        .shot:hover img { transform: scale(1.05); }
-        .shot-cap {
-          position: absolute; left: 0; right: 0; bottom: 0;
-          text-align: left;
-          font-size: 12px; color: var(--ink);
-          padding: 18px 12px 10px;
-          background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
-          opacity: 0; transition: opacity 0.25s;
+        .shot:hover img { transform: scale(1.06); }
+        .cap { display: flex; flex-direction: column; gap: 2px; padding-bottom: 2px; font-size: 10px; letter-spacing: 0.08em; text-align: left; }
+        .cap-title { color: #e6d9bd; }
+        .cap-meta { color: #8d7a55; font-size: 9px; }
+
+        /* ——— music staff (bottom) ——— */
+        :global(#hobbies .staff) {
+          position: relative;
+          display: flex;
+          align-items: flex-start;
+          gap: clamp(30px, 4.5vw, 70px);
+          width: min(1360px, 94vw);
+          margin: 0 auto;
+          padding: 16px 30px 6px 0;
+          min-height: 190px;
+          will-change: transform;
         }
-        .shot:hover .shot-cap { opacity: 1; }
-        .shot-no {
-          position: absolute; top: 8px; left: 10px;
-          font-size: 10px; letter-spacing: 0.14em;
-          color: var(--accent);
-          background: rgba(0, 0, 0, 0.5);
-          padding: 2px 7px; border-radius: 4px;
+        .staff-lines { position: absolute; left: 0; right: 0; top: 30px; height: 86px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+        .staff-lines i { height: 1.5px; background: color-mix(in srgb, var(--ink-dim) 40%, transparent); }
+        .clef { font-size: 112px; line-height: 86px; color: var(--accent-2); flex-shrink: 0; margin: 12px 0 0 8px; text-shadow: 0 0 24px color-mix(in srgb, var(--accent-2) 40%, transparent); }
+        .note-ph { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+        .note-ph.high { margin-top: 0; }
+        .note-ph.low { margin-top: 40px; }
+        .note-img { position: relative; width: clamp(84px, 11vh, 112px); aspect-ratio: 1; }
+        .note-img img {
+          width: 100%; height: 100%;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 2.5px solid var(--accent-2);
+          box-shadow: 0 0 20px color-mix(in srgb, var(--accent-2) 30%, transparent);
+          transition: transform 0.25s;
         }
+        .note-ph:hover .note-img img { transform: scale(1.07) rotate(-4deg); }
+        .stem { position: absolute; right: -1px; top: -58px; width: 2.5px; height: 62px; background: var(--accent-2); border-radius: 2px; }
+        .note-ph.low .stem { top: auto; bottom: -58px; left: -1px; right: auto; }
+        .note-cap { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; letter-spacing: 0.06em; }
+        .note-cap b { color: var(--ink); font-weight: 600; }
+        .note-cap em { font-style: normal; color: var(--ink-dim); font-size: 10px; }
+
         :global(#hobbies .hint) {
-          position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+          position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
           font-size: 13px; letter-spacing: 0.12em;
           color: var(--accent);
           background: color-mix(in srgb, var(--bg) 80%, transparent);
@@ -298,11 +500,118 @@ export default function Hobbies() {
           pointer-events: none;
           white-space: nowrap;
         }
-        :global(#hobbies .hint.click) { color: var(--accent-2); }
 
-        @media (max-width: 720px) {
-          .runway { height: 220vh; }
-          :global(#hobbies .sheet-grid) { grid-template-columns: repeat(2, 1fr); }
+        /* ——— field notes: bird + runner ——— */
+        .field {
+          margin-top: 34px;
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          background: color-mix(in srgb, var(--bg-soft) 75%, transparent);
+          overflow: hidden;
+        }
+        .field-head {
+          display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+          padding: 13px 22px;
+          border-bottom: 1px solid var(--line);
+          font-size: 11.5px; letter-spacing: 0.14em;
+        }
+        .field-grid { display: grid; grid-template-columns: 0.85fr 1.5fr; gap: 0; }
+
+        .bird-card { padding: 26px 26px 22px; border-right: 1px solid var(--line); }
+        .bc-label { font-size: 10px; letter-spacing: 0.2em; }
+        .bc-name { font-size: clamp(21px, 2.2vw, 28px); font-weight: 700; margin-top: 10px; line-height: 1.2; }
+        .bc-latin { font-size: 12px; font-style: italic; margin-top: 4px; }
+        .bc-where { font-size: 12px; color: var(--accent-2); margin-top: 14px; }
+
+        .trackside { padding: 24px 26px 24px; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+
+        /* ——— polaroid bird holder ——— */
+        .polaroid {
+          position: relative;
+          width: min(230px, 100%);
+          background: #ece5d4;
+          padding: 10px 10px 38px;
+          border-radius: 3px;
+          transform: rotate(-3deg);
+          box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+          transition: transform 0.3s;
+        }
+        .polaroid:hover { transform: rotate(-0.5deg) scale(1.02); }
+        .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+        .pol-cap {
+          position: absolute; bottom: 11px; left: 0; right: 0;
+          text-align: center;
+          font-size: 10px; letter-spacing: 0.08em;
+          color: #5a5142;
+        }
+        .tape {
+          position: absolute; top: -10px; left: 50%;
+          transform: translateX(-50%) rotate(-4deg);
+          width: 76px; height: 22px;
+          background: color-mix(in srgb, var(--accent) 28%, #d9cba6);
+          opacity: 0.72;
+          border-radius: 2px;
+        }
+        .bc-info { margin-top: 20px; }
+
+        /* ——— rolling mechanical odometer ——— */
+        .odo-label { font-size: 10px; letter-spacing: 0.18em; margin-bottom: 12px; }
+        .odo {
+          display: inline-flex; align-items: center; gap: 6px;
+          width: fit-content;
+          padding: 10px 16px;
+          background: #0e1014;
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 24px color-mix(in srgb, var(--accent) 10%, transparent);
+        }
+        .odo-digit {
+          position: relative;
+          width: 34px; height: 44px;
+          overflow: hidden;
+          background: linear-gradient(180deg, #1b1f27, #0b0d11 45%, #1b1f27);
+          border: 1px solid #2a2f3a;
+          border-radius: 5px;
+        }
+        /* sheen + roller shadow, like a real drum counter */
+        .odo-digit::after {
+          content: "";
+          position: absolute; inset: 0;
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 32%, transparent 62%, rgba(0, 0, 0, 0.55));
+          pointer-events: none;
+        }
+        :global(#hobbies .odo-col) { display: block; }
+        .odo-digit b {
+          display: block;
+          height: 44px; line-height: 44px;
+          text-align: center;
+          font-size: 22px; font-weight: 700;
+          color: var(--accent);
+          text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
+        }
+        .odo-unit { font-size: 11px; letter-spacing: 0.2em; color: var(--ink-dim); margin-left: 8px; }
+
+        .rs-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+        .rs-chip {
+          font-size: 11px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          padding: 6px 13px;
+          color: var(--ink-dim);
+          transition: border-color 0.2s, color 0.2s;
+        }
+        .rs-chip:hover { border-color: var(--accent-2); color: var(--ink); }
+        .rs-chip b { color: var(--accent-2); margin-right: 5px; }
+
+        @media (max-width: 820px) {
+          .runway { height: 260vh; }
+          .viewport { gap: 18px; }
+          .bag { gap: 10px; padding: 12px 16px; }
+          .cell { width: clamp(170px, 52vw, 220px); }
+          .clef { font-size: 84px; }
+          .note-ph.low { margin-top: 30px; }
+          .field-grid { grid-template-columns: 1fr; }
+          .bird-card { border-right: none; border-bottom: 1px solid var(--line); }
           :global(#hobbies .hint) { font-size: 11px; }
         }
       `}</style>

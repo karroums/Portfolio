@@ -50,7 +50,7 @@ export const hero = {
   // GD&T-style flag callouts shown under the name
   flags: [
     "⌖ TRUE POSITION: BEIRUT → BOSTON",
-    "⏥ MATERIAL: CURIOSITY",
+    "∥ PARALLELISM: SCHOOL ∥ RESEARCH ∥ HOBBIES",
   ],
   // SolidWorks-style title block (bottom-right of the sheet).
   // Nerd references welcome: the rover in the nav runs rocker-bogie
@@ -61,14 +61,14 @@ export const hero = {
     title: "ENGINEER, GENERAL PURPOSE (MK. II)",
     subtitle: "MECHANICAL ENGINEERING · ROBOTICS · ML · SPACE SYSTEMS",
     unless: "UNLESS OTHERWISE SPECIFIED:",
-    unlessNotes: ["DIMENSIONS ARE IN IDEAS", "TOLERANCES: ±4 IDEAS", "FACTOR OF SAFETY: CAFFEINE & ZIP TIES"],
+    unlessNotes: ["ALL DIMENSIONS ARE IN IDEAS", "BREAK SHARP EDGES (GENTLY)", "FACTOR OF SAFETY: ZIP TIES"],
     approvals: [
       ["DRAWN", "S. KARROUM", "2026"],
-      ["CHECKED", "MATCHA", "DAILY"],
+      ["CHECKED", "HOPEFULLY", "DAILY"],
       ["ENG APPR.", "OPPORTUNITY", "SOL 5352"],
     ],
-    material: "CURIOSITY",
-    finish: "MATCHA-DEPENDENT",
+    material: "ITERATING",
+    finish: "ME SOON",
     size: "A3",
     dwgNo: "AD-ASTRA-01",
     rev: "A",
@@ -83,21 +83,28 @@ export const hero = {
 // the About section now (moved off the hero to keep the intro clean).
 // ------------------------------------------------------------
 export const notes = {
-  lead: "thanks for clicking in! i'm salwa, welcome to the rabbit hole :)",
   items: [
     ["Design intent", "leave things a little better than i found them"],
     ["Known defects", "sees every hobby as an elective engineering course"],
     ["Operating conditions", "white padded room"],
     ["Outside the lab", "on a run, behind a camera, or making music. birding somehow managed to sneak into all three"],
-    // ↓ keep this pointed at what you're building right now
-    ["Currently", "Prototyping personal mechatronics + software builds this summer — fresh off RISC-V trusted-execution research at Ruhr-University Bochum."],
   ],
-  signoff: "Up high, down low, too slow,",
-  signoffEmail: "karroum.salwa@outlook.com",
 };
 
 export const about = {
   heading: "hi, i'm Salwa.",
+  // the big lead line — segments marked "hot" get the accent treatment
+  intro: [
+    ["plain", "I'm a "],
+    ["hot", "4th-year Mechanical Engineering student at Boston University"],
+    ["plain", " with an ML concentration, graduating "],
+    ["hot", "Fall 2027"],
+    ["plain", ". Started at Wentworth, picked up two research posts there, and spent this summer doing "],
+    ["hot", "systems-security research in Germany"],
+    ["plain", " — I build robots for class and photograph birds for fun."],
+  ],
+  // the big line shown as you scroll out of the section
+  outro: ["thanks for clicking in —", "welcome to the rabbit hole"],
 };
 
 // ------------------------------------------------------------
@@ -105,7 +112,7 @@ export const about = {
 // the XP bar with career milestones. All numbers are vibes.
 // ------------------------------------------------------------
 export const player = {
-  level: 21, // years on this server
+  level: 20, // years on this server
   name: "SALWA_K.EXE",
   class: "MECH ENGINEER · ML SPEC",
   status: "open to party invites (internships)",
@@ -114,18 +121,21 @@ export const player = {
     ["PROTOTYPING", 88],
     ["RESEARCH", 86],
     ["CODE", 81],
-    ["MATCHA CRIT RATE", 99],
+    ["WILL", 99],
   ],
+  bio: "4th-year Mechanical Engineering major at Boston University (ML concentration), graduating Fall 2027. Started at Wentworth, picked up two research posts there, and spent this summer doing systems-security research in Germany. Builds robots for class, photographs birds for fun.",
   save: "SAVE DATA: Beirut ⇄ Boston · BU M.E. '27 · GPA 3.78 · EN / AR / FR",
   xp: {
     pct: 82, // current fill of the bar
+    xpNow: "82,400",
+    xpMax: "100,000",
     next: "B.S. UNLOCK — FALL 2027",
     milestones: [
-      { pct: 3, year: "2022", label: "spawned @ Wentworth" },
+      { pct: 3, year: "2023", label: "spawned @ Wentworth" },
       { pct: 30, year: "2024", label: "research skill tree unlocked" },
       { pct: 48, year: "2024", label: "transferred servers → BU" },
-      { pct: 66, year: "2025", label: "first robots shipped" },
-      { pct: 82, year: "2026", label: "RUB internship + paper in review", current: true },
+      { pct: 66, year: "2026", label: "first internship" },
+      { pct: 82, year: "2026", label: "paper published", current: true },
       { pct: 100, year: "2027", label: "??? — graduation", locked: true },
     ],
   },
@@ -166,11 +176,11 @@ export const education = [
 export const experience = [
   {
     years: "Jun 2026",
-    code: "HGI",
+    code: "RUB",
     org: "Ruhr-University Bochum — Chair for Information Security (HGI)",
     title: "Research Intern",
     blurb:
-      "At the Horst-Görtz Institute under Prof. Dr. Ghassan Karame (supervised by Annika Wilde), reproduced and extended a paper on securing the SDLC in IoT RISC-V trusted execution environments — building the measurement environment, benchmarking a VisionFive2 board against QEMU, implementing monotonic-counter freeing, and investigating PMP register allocation for concurrent enclave updates.",
+      "At the Ruhr-University Bochum. under Prof. Dr. Ghassan Karame (supervised by Annika Wilde), reproduced and extended a paper on securing the SDLC in IoT RISC-V trusted execution environments — building the measurement environment, benchmarking a VisionFive2 board against QEMU, implementing monotonic-counter freeing, and investigating PMP register allocation for concurrent enclave updates.",
     tags: ["RISC-V", "TEE / Enclaves", "QEMU", "Systems Security"],
   },
   {
@@ -197,6 +207,8 @@ export const experience = [
 // PROJECTS — a little file explorer. Each folder opens to show
 // its files. `ext` is the fake filename extension shown on the
 // file card (jokes encouraged: .sldasm, .ino, .pdf, .wip …).
+// Clicking a file opens a README popup: `details` is the longer
+// write-up shown there, `links` are the themed buttons.
 // ------------------------------------------------------------
 export const projectFolders = [
   {
@@ -211,8 +223,10 @@ export const projectFolders = [
         ext: ".ino",
         blurb:
           "Modeled tipping dynamics of an unsupported vertical load with multibody simulation, then built a motorized prototype with closed-loop control (Arduino, PWM, PID) for minimum-time transport while staying stable.",
+        details:
+          "The brief: move a tall, unsupported load across a course as fast as possible without letting it tip. I started in simulation — a multibody model of the cart + load to find the acceleration envelope that keeps the load upright — then translated that into a motion profile and built the cart around it. Closed-loop control on an Arduino (PWM drive, PID on wheel speed) kept the real hardware tracking the planned profile even as battery voltage sagged between runs.",
         tags: ["Arduino", "PID", "Multibody Sim"],
-        href: "#",
+        links: [],
       },
       {
         year: "Fall 2025",
@@ -221,8 +235,10 @@ export const projectFolders = [
         ext: ".sldasm",
         blurb:
           "Designed and built a Cartesian gantry from 8020 extrusion and custom 3D-printed parts — prismatic joints, multi-axis kinematics, and synchronized joystick-driven stepper control on Arduino.",
+        details:
+          "A ground-up gantry build: 8020 extrusion frame, custom 3D-printed carriages and joints, and stepper drive on each axis. The interesting part was the control side — synchronizing two axes from a joystick input so diagonal moves feel natural, and handling the kinematics of the half-DOF (a constrained third axis) without a real motion controller. Everything runs on a bare Arduino.",
         tags: ["8020", "Steppers", "Kinematics"],
-        href: "#",
+        links: [],
       },
       {
         year: "archive",
@@ -231,8 +247,10 @@ export const projectFolders = [
         ext: ".url",
         blurb:
           "A running archive of my engineering coursework and design builds — CAD, analysis, and fabrication assignments.",
+        details:
+          "The full archive of coursework builds lives on a separate site — CAD models, drawings, analysis write-ups, and fabrication photos from BU and Wentworth classes.",
         tags: ["CAD", "SolidWorks", "Design"],
-        href: "https://karroumsme360.weebly.com/",
+        links: [{ label: "open the archive ↗", href: "https://karroumsme360.weebly.com/" }],
       },
     ],
   },
@@ -248,8 +266,10 @@ export const projectFolders = [
         ext: ".c",
         blurb:
           "Reproduced and extended a paper on securing the SDLC in IoT RISC-V TEEs at Ruhr-University Bochum — benchmarking a VisionFive2 board against QEMU, monotonic-counter freeing, PMP register allocation for concurrent enclave updates.",
+        details:
+          "At the Horst-Görtz Institute (HGI) under Prof. Dr. Ghassan Karame, supervised by Annika Wilde. The project reproduced a published system for securing the software development lifecycle in IoT RISC-V trusted execution environments, then pushed past it: building the measurement environment from scratch, benchmarking real silicon (VisionFive2) against QEMU emulation, implementing freeing of monotonic counters, and investigating PMP register allocation so multiple enclaves can update concurrently.",
         tags: ["RISC-V", "QEMU", "Enclaves"],
-        href: "#",
+        links: [{ label: "read the internship report ↗", href: "/pdfs/RUB_Internship.pdf" }],
       },
       {
         year: "2024",
@@ -258,8 +278,10 @@ export const projectFolders = [
         ext: ".pdf",
         blurb:
           "Plasma + corona pretreatments on kish graphite and HOPG, quantifying few-layer flake yield via optical microscopy. Manuscript under peer review at AIP Advances.",
+        details:
+          "Experimental materials research on getting more few-layer graphene out of mechanical exfoliation. We compared oxygen plasma, atmospheric plasma, and corona discharge pretreatments on kish graphite and HOPG, then quantified the flake-thickness distributions under optical microscopy to measure which treatment actually shifts the yield. The manuscript is under peer review at AIP Advances.",
         tags: ["Graphene", "Plasma", "Microscopy"],
-        href: "#",
+        links: [{ label: "check out the paper ↗", href: "/pdfs/graphene.pdf" }],
       },
       {
         year: "2024",
@@ -268,8 +290,10 @@ export const projectFolders = [
         ext: ".sldprt",
         blurb:
           "Modeled auxetic geometries in SolidWorks, ran FEA for stress and energy absorption, and correlated simulation with physical testing of 3D-printed elastomer prototypes.",
+        details:
+          "Auxetics are structures with negative Poisson's ratio — squeeze them and they contract sideways instead of bulging. I modeled candidate geometries in SolidWorks, ran FEA for stress distribution and energy absorption, then 3D-printed elastomer prototypes and load-tested them to see how well simulation tracked reality. Iterated the geometry based on where the two disagreed.",
         tags: ["FEA", "SolidWorks", "3D Printing"],
-        href: "#",
+        links: [],
       },
     ],
   },
@@ -285,8 +309,10 @@ export const projectFolders = [
         ext: ".wip",
         blurb:
           "Currently on the bench — personal mechatronics and software projects I'm building on the side. Check back soon.",
+        details:
+          "Actively in progress — personal mechatronics and software builds happening on the bench this summer. This file will fill up as things ship.",
         tags: ["in progress"],
-        href: "#",
+        links: [],
       },
     ],
   },
@@ -336,15 +362,40 @@ export const toolkit = {
 export const hobbies = {
   heading: "off the clock.",
   sub: "running, birding, music — and a camera that tags along to all three.",
-  hint: "scroll to zoom out ↓",
+  gear: ["Fujifilm X-T30 III", "Kodak H35N", "Zenit 120"],
+  loaded: "Kodak Ektar 100",
+  roll: "SK · ROLL 07",
+  hint: "keep scrolling — the roll advances →",
   clickHint: "click a frame for the film notes",
+  // bottom strip: instruments as notes on a staff. Swap srcs for real
+  // photos in /public/hobbies/ whenever.
+  instruments: [
+    { src: "/hobbies/inst-1.svg", title: "electric guitar", note: "the loud one" },
+    { src: "/hobbies/inst-2.svg", title: "acoustic guitar", note: "the porch one" },
+    { src: "/hobbies/inst-3.svg", title: "keyboard", note: "chord cheat codes" },
+    { src: "/hobbies/inst-4.svg", title: "voice", note: "always in the bag" },
+  ],
+  // field notes — latest bird + running odometer (edit freely)
+  bird: {
+    label: "latest field find",
+    name: "Black-capped Chickadee",
+    latin: "Poecile atricapillus",
+    where: "Boston Common",
+    when: "JUN 2026",
+    photo: "/hobbies/bird.svg",
+  },
+  running: {
+    miles: 380,
+    note: "miles logged in 2026",
+  },
   photos: [
     {
       src: "/hobbies/photo-1.svg",
       title: "golden hour long run",
-      camera: "Canon AE-1",
-      lens: "50mm f/1.8",
-      film: "Kodak Portra 400",
+      date: "JUN 2026",
+      camera: "Fujifilm X-T30 III",
+      lens: "XC 15-45mm",
+      film: "digital · Classic Chrome",
       settings: "1/250 · f/5.6 · ISO 400",
       location: "Charles River Esplanade, Boston",
       note: "mile 4 — stopped mid-run because the light was too good to waste.",
@@ -352,50 +403,55 @@ export const hobbies = {
     {
       src: "/hobbies/photo-2.svg",
       title: "the bird that started it",
-      camera: "Canon AE-1",
-      lens: "70–210mm f/4",
-      film: "Fujifilm Superia 400",
-      settings: "1/500 · f/4 · ISO 400",
+      date: "APR 2026",
+      camera: "Fujifilm X-T30 III",
+      lens: "XC 50-230mm",
+      film: "digital · Velvia",
+      settings: "1/500 · f/6.7 · ISO 800",
       location: "Boston Common",
       note: "birding: the hobby that snuck into running, photography, and music.",
     },
     {
       src: "/hobbies/photo-3.svg",
       title: "practice room, midnight",
-      camera: "Canon AE-1",
-      lens: "50mm f/1.8",
-      film: "Ilford HP5 Plus 400",
-      settings: "1/60 · f/1.8 · ISO 400",
+      date: "MAR 2026",
+      camera: "Kodak H35N",
+      lens: "22mm fixed · half-frame",
+      film: "Kodak Ektar 100",
+      settings: "1/100 · f/8 · bulb glow",
       location: "somewhere with bad acoustics",
       note: "music break between problem sets. the strings section of this site is not a coincidence.",
     },
     {
       src: "/hobbies/photo-4.svg",
       title: "matcha, obviously",
-      camera: "Canon AE-1",
-      lens: "50mm f/1.8",
-      film: "Kodak Gold 200",
-      settings: "1/125 · f/2.8 · ISO 200",
+      date: "MAY 2026",
+      camera: "Kodak H35N",
+      lens: "22mm fixed · half-frame",
+      film: "Kodak Ektar 100",
+      settings: "1/100 · f/8 · window light",
       location: "the good café",
       note: "density: matcha-dependent. see title block.",
     },
     {
       src: "/hobbies/photo-5.svg",
       title: "home, from the corniche",
-      camera: "Canon AE-1",
-      lens: "28mm f/2.8",
-      film: "Kodak Portra 400",
-      settings: "1/500 · f/8 · ISO 400",
+      date: "JUL 2025",
+      camera: "Zenit 120",
+      lens: "Helios 44M 58mm f/2",
+      film: "Kodak Ektar 100",
+      settings: "1/250 · f/8 · sunny 16",
       location: "Beirut, Lebanon",
       note: "true position: beirut → boston. datum A.",
     },
     {
       src: "/hobbies/photo-6.svg",
       title: "lab bench, 2am",
-      camera: "Canon AE-1",
-      lens: "50mm f/1.8",
-      film: "CineStill 800T",
-      settings: "1/30 · f/1.8 · ISO 800",
+      date: "JUN 2026",
+      camera: "Fujifilm X-T30 III",
+      lens: "XC 15-45mm",
+      film: "digital · Eterna",
+      settings: "1/30 · f/3.5 · ISO 3200",
       location: "the bench",
       note: "the side projects section exists because of nights like this.",
     },

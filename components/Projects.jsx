@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Reveal from "./Reveal";
 import { projectFolders } from "@/content/site";
@@ -30,10 +30,123 @@ function fileName(item) {
   return item.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + item.ext;
 }
 
+// The README popup: a file preview window with the long write-up
+// and themed link buttons.
+function FileReadme({ item, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      className="fm-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${item.title} — details`}
+    >
+      <motion.div
+        className="fm-win"
+        initial={{ scale: 0.92, y: 26, opacity: 0 }}
+        animate={{ scale: 1, y: 0, opacity: 1 }}
+        exit={{ scale: 0.94, y: 16, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="fm-chrome mono">
+          <span className="lights" aria-hidden="true"><i /><i /><i /></span>
+          <span className="fm-path dim">~/projects/{fileName(item)} — README</span>
+          <button type="button" className="fm-close mono" onClick={onClose} aria-label="close">✕</button>
+        </div>
+
+        <div className="fm-body">
+          <p className="mono dim fm-meta">{item.year} / {item.kind}</p>
+          <h3>{item.title}</h3>
+          <p className="dim fm-blurb">{item.blurb}</p>
+          <p className="mono amber fm-sec">◢ the longer version</p>
+          <p className="dim fm-details">{item.details}</p>
+
+          <div className="fm-tags">
+            {item.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+          </div>
+
+          {item.links && item.links.length > 0 && (
+            <div className="fm-links">
+              {item.links.map((l) => (
+                <a key={l.href} className="btn" href={l.href} target="_blank" rel="noopener noreferrer">
+                  [ {l.label} ]
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </motion.div>
+
+      <style jsx>{`
+        /* motion.* elements don't get styled-jsx scope classes — use :global */
+        :global(#projects .fm-backdrop) {
+          position: fixed; inset: 0; z-index: 100;
+          background: color-mix(in srgb, var(--bg) 78%, transparent);
+          backdrop-filter: blur(8px);
+          display: flex; align-items: center; justify-content: center;
+          padding: 20px;
+        }
+        :global(#projects .fm-win) {
+          width: min(680px, 100%);
+          max-height: 86vh;
+          display: flex; flex-direction: column;
+          background: var(--bg-soft);
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          overflow: hidden;
+          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+        .fm-chrome {
+          display: flex; align-items: center; gap: 14px;
+          padding: 12px 16px;
+          border-bottom: 1px solid var(--line);
+          background: var(--panel);
+          font-size: 12.5px;
+        }
+        .lights { display: flex; gap: 6px; }
+        .lights i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); }
+        .lights i:first-child { background: color-mix(in srgb, var(--accent) 60%, transparent); border-color: var(--accent); }
+        .fm-path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fm-close {
+          background: transparent; border: 1px solid var(--line); border-radius: 5px;
+          color: var(--ink-dim); font-size: 12px; padding: 4px 9px;
+          transition: border-color 0.2s, color 0.2s;
+        }
+        .fm-close:hover { border-color: var(--accent); color: var(--accent); }
+
+        .fm-body { padding: 26px 28px 30px; overflow-y: auto; }
+        .fm-meta { font-size: 11.5px; }
+        .fm-body h3 { font-size: 24px; margin: 8px 0 10px; }
+        .fm-blurb { font-size: 14px; line-height: 1.6; }
+        .fm-sec { font-size: 11px; letter-spacing: 0.14em; margin: 20px 0 8px; }
+        .fm-details { font-size: 14.5px; line-height: 1.7; }
+        .fm-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
+        .fm-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+      `}</style>
+    </motion.div>
+  );
+}
+
 export default function Projects() {
   const [openId, setOpenId] = useState(null);
+  const [openFile, setOpenFile] = useState(null); // {folderId, index}
   const folder = projectFolders.find((f) => f.id === openId);
   const total = projectFolders.reduce((n, f) => n + f.items.length, 0);
+  const fileItem = openFile ? projectFolders.find((f) => f.id === openFile.folderId)?.items[openFile.index] : null;
 
   return (
     <section id="projects">
@@ -54,7 +167,7 @@ export default function Projects() {
                 salwa@portfolio:~/projects{folder ? `/${folder.label}` : ""}
               </span>
               <span className="count dim">
-                {folder ? `${folder.items.length} file${folder.items.length === 1 ? "" : "s"}` : `${projectFolders.length} dirs · ${total} files`}
+                {folder ? `${folder.items.length} file${folder.items.length === 1 ? "" : "s"} · click one to open` : `${projectFolders.length} dirs · ${total} files`}
               </span>
             </div>
 
@@ -91,36 +204,31 @@ export default function Projects() {
                     </button>
 
                     <div className="file-grid">
-                      {folder.items.map((p, i) => {
-                        const external = p.href && p.href.startsWith("http");
-                        const isLink = p.href && p.href !== "#";
-                        const Tag = isLink ? "a" : "div";
-                        const linkProps = external
-                          ? { href: p.href, target: "_blank", rel: "noopener noreferrer" }
-                          : isLink
-                          ? { href: p.href }
-                          : {};
-                        return (
-                          <motion.div
-                            key={p.title}
-                            initial={{ opacity: 0, y: 14 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.07, duration: 0.3 }}
+                      {folder.items.map((p, i) => (
+                        <motion.div
+                          key={p.title}
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.07, duration: 0.3 }}
+                        >
+                          <button
+                            type="button"
+                            className="card file"
+                            onClick={() => setOpenFile({ folderId: folder.id, index: i })}
                           >
-                            <Tag {...linkProps} className="card file" style={{ display: "block", height: "100%" }}>
-                              <p className="mono fname">
-                                <span className="amber">▤</span> {fileName(p)} {external && <span className="amber">↗</span>}
-                              </p>
-                              <p className="mono dim fmeta">{p.year} / {p.kind}</p>
-                              <h3>{p.title}</h3>
-                              <p className="dim fblurb">{p.blurb}</p>
-                              <div className="ftags">
-                                {p.tags.map((t) => <span key={t} className="tag">{t}</span>)}
-                              </div>
-                            </Tag>
-                          </motion.div>
-                        );
-                      })}
+                            <p className="mono fname">
+                              <span className="amber">▤</span> {fileName(p)}
+                            </p>
+                            <p className="mono dim fmeta">{p.year} / {p.kind}</p>
+                            <h3>{p.title}</h3>
+                            <p className="dim fblurb">{p.blurb}</p>
+                            <div className="ftags">
+                              {p.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+                            </div>
+                            <span className="fopen mono">open readme ▸</span>
+                          </button>
+                        </motion.div>
+                      ))}
                     </div>
                   </motion.div>
                 )}
@@ -128,6 +236,10 @@ export default function Projects() {
             </div>
           </div>
         </Reveal>
+
+        <AnimatePresence>
+          {fileItem && <FileReadme item={fileItem} onClose={() => setOpenFile(null)} />}
+        </AnimatePresence>
 
         <style jsx>{`
           .explorer { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--bg-soft) 80%, transparent); }
@@ -140,7 +252,7 @@ export default function Projects() {
 
           .body { padding: 28px; min-height: 300px; }
 
-          /* motion.* / dynamic Tag elements don't get styled-jsx scope classes — use :global */
+          /* motion.* / dynamic elements don't get styled-jsx scope classes — use :global */
           :global(#projects .folder-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
           .folder {
             display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
@@ -157,11 +269,14 @@ export default function Projects() {
           .up:hover { border-color: var(--accent); }
 
           .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+          .file { display: flex; flex-direction: column; align-items: flex-start; height: 100%; width: 100%; text-align: left; cursor: pointer; }
           .fname { font-size: 12.5px; color: var(--accent-2); letter-spacing: 0.02em; }
           .fmeta { font-size: 11px; margin-top: 8px; }
-          :global(#projects .file h3) { font-size: 19px; margin: 8px 0; }
+          .file h3 { font-size: 19px; margin: 8px 0; }
           .fblurb { font-size: 14px; }
           .ftags { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+          .fopen { font-size: 11px; letter-spacing: 0.1em; color: var(--accent); margin-top: 14px; opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
+          .file:hover .fopen { opacity: 1; transform: translateX(0); }
 
           @media (max-width: 700px) {
             .body { padding: 18px; }
