@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { site, hero } from "@/content/site";
 
@@ -188,8 +189,15 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          {/* title block pinned to the bottom-right, like a real drawing */}
+          {/* title block pinned to the bottom-right, like a real drawing —
+              with the escape hatch stamped bottom-left */}
           <motion.div {...fade(0.5)} className="tb-anchor">
+            <div className="skip-box">
+              <Link href="/projects" className="skip mono">
+                skip the formalities <span aria-hidden="true">⏭</span>
+              </Link>
+              <span className="skip-note mono dim">→ every project, one grid, zero scrolling theatrics</span>
+            </div>
             <TitleBlock tb={hero.tb} />
           </motion.div>
         </motion.div>
@@ -241,7 +249,28 @@ export default function Hero() {
         .flag { font-size: 14px; padding: 9px 16px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-dim); white-space: nowrap; }
         .flag.hot { border-color: var(--accent); color: var(--accent); }
 
-        :global(#intro .tb-anchor) { display: flex; justify-content: flex-end; margin-top: 26px; }
+        :global(#intro .tb-anchor) { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-top: 26px; }
+
+        /* the escape hatch — next/link renders a component, so :global() */
+        .skip-box { display: flex; flex-direction: column; gap: 9px; }
+        :global(#intro .skip) {
+          display: inline-flex; align-items: center; gap: 12px;
+          width: fit-content;
+          font-size: clamp(15px, 1.7vw, 19px);
+          letter-spacing: 0.04em;
+          padding: 13px 24px;
+          border: 1.5px dashed var(--accent);
+          color: var(--accent);
+          background: color-mix(in srgb, var(--accent) 5%, transparent);
+          transition: background 0.2s, color 0.2s, border-style 0.2s, transform 0.2s;
+        }
+        :global(#intro .skip:hover) {
+          background: var(--accent);
+          color: var(--bg);
+          border-style: solid;
+          transform: translateY(-2px);
+        }
+        .skip-note { font-size: 11.5px; letter-spacing: 0.06em; }
 
         @media (max-width: 820px) {
           :global(#intro .sheet) { padding: 22px 18px 18px; }
@@ -253,6 +282,8 @@ export default function Hero() {
           :global(#intro .flags) { gap: 8px; margin-top: 14px; }
           .flag { font-size: 11px; padding: 6px 10px; }
           :global(#intro .tb-anchor) { margin-top: 18px; }
+          :global(#intro .skip) { font-size: 13px; padding: 9px 16px; }
+          .skip-note { font-size: 10px; }
           .zones-side { display: none; }
         }
       `}</style>

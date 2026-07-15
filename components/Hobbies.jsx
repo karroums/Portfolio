@@ -203,11 +203,13 @@ export default function Hobbies() {
   const step = (d) => setSel((s) => (s + d + hobbies.photos.length) % hobbies.photos.length);
 
   const miles = hobbies.running.miles;
+  const pctHome = (miles / 5430) * 100; // BOS → BEY great-circle, in run-miles
+  const laps = Math.round((miles * 1609.34) / 400); // 400m track laps
   const conversions = [
     { v: `${((miles / 24901) * 100).toFixed(1)}%`, k: "around the globe" },
     { v: `${((miles / 238855) * 100).toFixed(2)}%`, k: "of the way to the moon" },
-    { v: `${((miles / 5430) * 100).toFixed(0)}%`, k: "of the way home · Boston → Beirut" },
     { v: `${(miles / 26.2).toFixed(0)}`, k: "marathons, technically" },
+    { v: `≈${Math.round((miles * 2000) / 1000)}k`, k: "steps, give or take" },
   ];
 
   return (
@@ -316,33 +318,110 @@ export default function Hobbies() {
               </div>
 
               <div className="trackside">
-                <div className="odo-wrap">
-                  <p className="mono odo-label dim">RUNNING ODOMETER — {hobbies.running.note.toUpperCase()}</p>
-                  <div className="odo" aria-label={`${miles} miles`}>
-                    {String(miles).split("").map((d, i) => (
-                      <span key={i} className="odo-digit mono">
-                        {/* each column rolls from 0 up to its digit */}
-                        <motion.span
-                          className="odo-col"
-                          initial={{ y: 0 }}
-                          whileInView={{ y: -(Number(d) * 44) }}
-                          viewport={{ once: true, margin: "-80px" }}
-                          transition={{ delay: 0.35 + i * 0.22, type: "spring", stiffness: 52, damping: 13 }}
-                        >
-                          {"0123456789".split("").map((n) => (
-                            <b key={n}>{n}</b>
+                <p className="mono odo-label dim">⛭ TRIP COMPUTER — {hobbies.running.note.toUpperCase()}</p>
+
+                <div className="cluster">
+                  {/* dial: progress home, Boston → Beirut */}
+                  <div className="pod mono">
+                    <div className="gauge-face">
+                      <svg viewBox="0 0 200 108" aria-hidden="true">
+                        <path d="M 18 100 A 82 82 0 0 1 182 100" fill="none" stroke="#202632" strokeWidth="9" strokeLinecap="round" />
+                        <path
+                          d="M 18 100 A 82 82 0 0 1 182 100"
+                          fill="none"
+                          stroke="var(--accent)"
+                          strokeWidth="9"
+                          strokeLinecap="round"
+                          strokeDasharray={`${(pctHome / 100) * 257.6} 257.6`}
+                        />
+                        {Array.from({ length: 9 }, (_, i) => {
+                          const a = Math.PI * (1 - i / 8);
+                          return (
+                            <line
+                              key={i}
+                              x1={100 + 66 * Math.cos(a)}
+                              y1={100 - 66 * Math.sin(a)}
+                              x2={100 + 74 * Math.cos(a)}
+                              y2={100 - 74 * Math.sin(a)}
+                              stroke="var(--ink-dim)"
+                              strokeWidth={i % 2 ? 1 : 1.8}
+                              opacity="0.55"
+                            />
+                          );
+                        })}
+                      </svg>
+                      <motion.i
+                        className="needle"
+                        initial={{ rotate: -90 }}
+                        whileInView={{ rotate: -90 + (pctHome / 100) * 180 }}
+                        viewport={{ once: true, margin: "-60px" }}
+                        transition={{ delay: 0.4, type: "spring", stiffness: 40, damping: 10 }}
+                        aria-hidden="true"
+                      />
+                      <i className="hub" aria-hidden="true" />
+                    </div>
+                    <span className="pod-read"><b>{pctHome.toFixed(1)}%</b> OF THE WAY HOME</span>
+                    <span className="pod-sub dim">BOS → BEY · GREAT CIRCLE</span>
+                  </div>
+
+                  {/* the drum odometer — tenths never stop rolling */}
+                  <div className="pod mono">
+                    <div className="odo" aria-label={`${miles} miles`}>
+                      {String(miles).split("").map((d, i) => (
+                        <span key={i} className="odo-digit mono">
+                          {/* each column rolls from 0 up to its digit */}
+                          <motion.span
+                            className="odo-col"
+                            initial={{ y: 0 }}
+                            whileInView={{ y: -(Number(d) * 44) }}
+                            viewport={{ once: true, margin: "-80px" }}
+                            transition={{ delay: 0.35 + i * 0.22, type: "spring", stiffness: 52, damping: 13 }}
+                          >
+                            {"0123456789".split("").map((n) => (
+                              <b key={n}>{n}</b>
+                            ))}
+                          </motion.span>
+                        </span>
+                      ))}
+                      <span className="odo-digit tenth mono" aria-hidden="true">
+                        <span className="odo-roll">
+                          {"01234567890123456789".split("").map((n, i) => (
+                            <b key={i}>{n}</b>
                           ))}
-                        </motion.span>
+                        </span>
                       </span>
-                    ))}
-                    <span className="odo-unit mono">MI</span>
+                      <span className="odo-unit mono">MI</span>
+                    </div>
+                    <span className="pod-read"><b>{miles}</b> MILES ON THE CLOCK</span>
+                    <span className="pod-sub dim"><i className="live-dot" /> STILL LOGGING · 2026</span>
+                  </div>
+
+                  {/* the 400m track, running laps on its own */}
+                  <div className="pod mono">
+                    <svg className="track" viewBox="0 0 220 126" aria-hidden="true">
+                      <path className="bed" d="M 62 23 H 158 A 40 40 0 0 1 158 103 H 62 A 40 40 0 0 1 62 23 Z" />
+                      <path className="lane" d="M 62 23 H 158 A 40 40 0 0 1 158 103 H 62 A 40 40 0 0 1 62 23 Z" />
+                      <text x="110" y="68" className="track-mid">400M</text>
+                      <circle r="4.5" className="runner">
+                        <animateMotion
+                          dur="7s"
+                          repeatCount="indefinite"
+                          path="M 62 23 H 158 A 40 40 0 0 1 158 103 H 62 A 40 40 0 0 1 62 23 Z"
+                        />
+                      </circle>
+                    </svg>
+                    <span className="pod-read"><b>≈ {laps.toLocaleString()}</b> LAPS OF THE TRACK</span>
+                    <span className="pod-sub dim">LANE 1 · NO REST DAYS SHOWN</span>
                   </div>
                 </div>
-                <div className="rs-chips">
+
+                {/* dashboard readouts */}
+                <div className="readouts">
                   {conversions.map((c) => (
-                    <span key={c.k} className="rs-chip mono">
-                      <b>{c.v}</b> {c.k}
-                    </span>
+                    <div key={c.k} className="readout mono">
+                      <b>{c.v}</b>
+                      <span className="dim">{c.k}</span>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -554,12 +633,68 @@ export default function Hobbies() {
         }
         .bc-info { margin-top: 20px; }
 
-        /* ——— rolling mechanical odometer ——— */
+        /* ——— trip computer cluster ——— */
         .odo-label { font-size: 10px; letter-spacing: 0.18em; margin-bottom: 12px; }
+        .cluster {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+          gap: 12px;
+          padding: 14px;
+          background: #0b0e13;
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 0 30px color-mix(in srgb, var(--accent) 7%, transparent);
+        }
+        .pod {
+          position: relative;
+          display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+          background: linear-gradient(180deg, #10141c, #0c0f15);
+          border: 1px solid #222836;
+          border-radius: 10px;
+          padding: 16px 14px 13px;
+          min-height: 176px;
+          overflow: hidden;
+        }
+        /* faint scanlines — matches the CRT upstairs */
+        .pod::after {
+          content: "";
+          position: absolute; inset: 0; pointer-events: none;
+          background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 3px);
+        }
+        .pod-read { font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-dim); text-align: center; }
+        .pod-read b { color: var(--accent); font-size: 15px; margin-right: 4px; text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
+        .pod-sub { font-size: 9.5px; letter-spacing: 0.16em; display: inline-flex; align-items: center; gap: 6px; }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5f56; box-shadow: 0 0 8px #ff5f56; animation: odoBlink 1.4s step-end infinite; }
+        @keyframes odoBlink { 0%, 100% { opacity: 1; } 55% { opacity: 0.25; } }
+
+        /* analog gauge — needle is a motion.* element, so :global */
+        .gauge-face { position: relative; width: min(190px, 100%); margin-bottom: 4px; }
+        .gauge-face svg { display: block; width: 100%; height: auto; }
+        :global(#hobbies .needle) {
+          position: absolute;
+          left: calc(50% - 1.5px);
+          bottom: 7.4%;
+          width: 3px; height: 58%;
+          transform-origin: 50% 100%;
+          background: linear-gradient(180deg, var(--accent), transparent);
+          border-radius: 2px;
+          box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+        }
+        .hub {
+          position: absolute; left: 50%; bottom: 7.4%;
+          width: 12px; height: 12px;
+          transform: translate(-50%, 50%);
+          border-radius: 50%;
+          background: #2a3040;
+          border: 2px solid var(--accent);
+        }
+
+        /* drum odometer */
         .odo {
           display: inline-flex; align-items: center; gap: 6px;
           width: fit-content;
-          padding: 10px 16px;
+          padding: 10px 14px;
+          margin-bottom: 8px;
           background: #0e1014;
           border: 1px solid var(--line);
           border-radius: 10px;
@@ -589,19 +724,33 @@ export default function Hobbies() {
           color: var(--accent);
           text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
         }
+        /* the tenths drum — amber wheel, never stops turning */
+        .odo-digit.tenth { background: linear-gradient(180deg, #7c511a, #b97f2e 45%, #7c511a); border-color: #d8a04a; }
+        .odo-digit.tenth b { color: #14100a; text-shadow: none; }
+        .odo-roll { display: block; animation: tenthRoll 12s linear infinite; }
+        @keyframes tenthRoll { from { transform: translateY(0); } to { transform: translateY(-440px); } }
         .odo-unit { font-size: 11px; letter-spacing: 0.2em; color: var(--ink-dim); margin-left: 8px; }
 
-        .rs-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
-        .rs-chip {
-          font-size: 11px;
+        /* the 400m track */
+        .track { display: block; width: min(200px, 100%); height: auto; margin-bottom: 2px; }
+        .track .bed { fill: none; stroke: #1c2230; stroke-width: 15; }
+        .track .lane { fill: none; stroke: color-mix(in srgb, var(--accent-2) 45%, transparent); stroke-width: 1.2; stroke-dasharray: 5 7; }
+        .track-mid { fill: var(--ink-dim); font-size: 11px; letter-spacing: 0.2em; text-anchor: middle; opacity: 0.55; }
+        .track .runner { fill: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
+
+        /* dashboard readouts */
+        .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+        .readout {
+          display: flex; flex-direction: column; gap: 3px;
           border: 1px solid var(--line);
-          border-radius: 999px;
-          padding: 6px 13px;
-          color: var(--ink-dim);
-          transition: border-color 0.2s, color 0.2s;
+          border-radius: 8px;
+          padding: 11px 14px;
+          background: #0d1016;
+          transition: border-color 0.2s, transform 0.2s;
         }
-        .rs-chip:hover { border-color: var(--accent-2); color: var(--ink); }
-        .rs-chip b { color: var(--accent-2); margin-right: 5px; }
+        .readout:hover { border-color: var(--accent-2); transform: translateY(-2px); }
+        .readout b { font-size: 19px; color: var(--accent-2); text-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 40%, transparent); }
+        .readout span { font-size: 10.5px; letter-spacing: 0.08em; }
 
         @media (max-width: 820px) {
           .runway { height: 260vh; }

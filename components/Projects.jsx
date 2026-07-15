@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import Reveal from "./Reveal";
 import { projectFolders } from "@/content/site";
+import { projectSlug } from "./slug";
 
 function FolderIcon({ open }) {
   return (
@@ -79,15 +81,16 @@ function FileReadme({ item, onClose }) {
             {item.tags.map((t) => <span key={t} className="tag">{t}</span>)}
           </div>
 
-          {item.links && item.links.length > 0 && (
-            <div className="fm-links">
-              {item.links.map((l) => (
-                <a key={l.href} className="btn" href={l.href} target="_blank" rel="noopener noreferrer">
-                  [ {l.label} ]
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="fm-links">
+            {item.links?.map((l) => (
+              <a key={l.href} className="btn" href={l.href} target="_blank" rel="noopener noreferrer">
+                [ {l.label} ]
+              </a>
+            ))}
+            <Link className="btn" href={`/projects#${projectSlug(item)}`}>
+              [ get the expanded version ⛶ ]
+            </Link>
+          </div>
         </div>
       </motion.div>
 
@@ -169,6 +172,7 @@ export default function Projects() {
               <span className="count dim">
                 {folder ? `${folder.items.length} file${folder.items.length === 1 ? "" : "s"} · click one to open` : `${projectFolders.length} dirs · ${total} files`}
               </span>
+              <Link href="/projects" className="chrome-link mono">⛶ expanded index</Link>
             </div>
 
             <div className="body">
@@ -211,10 +215,17 @@ export default function Projects() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.07, duration: 0.3 }}
                         >
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabIndex={0}
                             className="card file"
                             onClick={() => setOpenFile({ folderId: folder.id, index: i })}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setOpenFile({ folderId: folder.id, index: i });
+                              }
+                            }}
                           >
                             <p className="mono fname">
                               <span className="amber">▤</span> {fileName(p)}
@@ -225,8 +236,17 @@ export default function Projects() {
                             <div className="ftags">
                               {p.tags.map((t) => <span key={t} className="tag">{t}</span>)}
                             </div>
-                            <span className="fopen mono">open readme ▸</span>
-                          </button>
+                            <span className="factions">
+                              <span className="fopen mono">open readme ▸</span>
+                              <Link
+                                className="fexp mono"
+                                href={`/projects#${projectSlug(p)}`}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                get the expanded version ⛶
+                              </Link>
+                            </span>
+                          </div>
                         </motion.div>
                       ))}
                     </div>
@@ -275,8 +295,30 @@ export default function Projects() {
           .file h3 { font-size: 19px; margin: 8px 0; }
           .fblurb { font-size: 14px; }
           .ftags { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
-          .fopen { font-size: 11px; letter-spacing: 0.1em; color: var(--accent); margin-top: 14px; opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
+          .factions { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; width: 100%; margin-top: 14px; }
+          .fopen { font-size: 11px; letter-spacing: 0.1em; color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
           .file:hover .fopen { opacity: 1; transform: translateX(0); }
+          /* next/link renders a component — needs :global */
+          :global(#projects .fexp) {
+            font-size: 11px; letter-spacing: 0.08em;
+            color: var(--ink-dim);
+            border: 1px dashed var(--line);
+            border-radius: 999px;
+            padding: 4px 11px;
+            white-space: nowrap;
+            transition: border-color 0.2s, color 0.2s;
+          }
+          :global(#projects .fexp:hover) { border-color: var(--accent-2); color: var(--accent-2); }
+          :global(#projects .chrome-link) {
+            font-size: 11px; letter-spacing: 0.1em;
+            color: var(--accent-2);
+            border: 1px solid color-mix(in srgb, var(--accent-2) 40%, var(--line));
+            border-radius: 6px;
+            padding: 5px 12px;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+          }
+          :global(#projects .chrome-link:hover) { background: var(--accent-2); color: var(--bg); }
 
           @media (max-width: 700px) {
             .body { padding: 18px; }
