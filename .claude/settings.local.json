@@ -5,7 +5,10 @@
       "Bash(pip3 install *)",
       "Bash(pkill -f \"next dev\")",
       "Bash(pkill -f \"next-server\")",
-      "Bash(kill 41960)"
+      "Bash(kill 41960)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)"
     ]
   }
 }

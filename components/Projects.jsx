@@ -87,7 +87,7 @@ function FileReadme({ item, onClose }) {
                 [ {l.label} ]
               </a>
             ))}
-            <Link className="btn" href={`/projects#${projectSlug(item)}`}>
+            <Link className="btn" href={`/projects/${projectSlug(item)}`}>
               [ get the expanded version ⛶ ]
             </Link>
           </div>
@@ -240,7 +240,7 @@ export default function Projects() {
                               <span className="fopen mono">open readme ▸</span>
                               <Link
                                 className="fexp mono"
-                                href={`/projects#${projectSlug(p)}`}
+                                href={`/projects/${projectSlug(p)}`}
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 get the expanded version ⛶

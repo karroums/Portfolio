@@ -209,6 +209,10 @@ export const experience = [
 // file card (jokes encouraged: .sldasm, .ino, .pdf, .wip …).
 // Clicking a file opens a README popup: `details` is the longer
 // write-up shown there, `links` are the themed buttons.
+// The /projects catalog page also renders every item as a CAD
+// viewport tile — add `image: "/projects/whatever.png"` to any
+// item (drop files in /public/projects/) to replace the
+// wireframe placeholder with a real screenshot/render.
 // ------------------------------------------------------------
 export const projectFolders = [
   {

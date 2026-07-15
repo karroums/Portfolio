@@ -251,26 +251,35 @@ export default function Hero() {
 
         :global(#intro .tb-anchor) { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-top: 26px; }
 
-        /* the escape hatch — next/link renders a component, so :global() */
+        /* the escape hatch — solid blueprint blue so it reads as a real
+           control, not another decorative amber callout. next/link renders
+           a component, so :global() */
         .skip-box { display: flex; flex-direction: column; gap: 9px; }
         :global(#intro .skip) {
           display: inline-flex; align-items: center; gap: 12px;
           width: fit-content;
           font-size: clamp(15px, 1.7vw, 19px);
+          font-weight: 700;
           letter-spacing: 0.04em;
-          padding: 13px 24px;
-          border: 1.5px dashed var(--accent);
-          color: var(--accent);
-          background: color-mix(in srgb, var(--accent) 5%, transparent);
-          transition: background 0.2s, color 0.2s, border-style 0.2s, transform 0.2s;
+          padding: 14px 26px;
+          border: none;
+          border-radius: 8px;
+          background: linear-gradient(135deg, var(--accent-2), #5b7dff);
+          color: #0a0e16;
+          box-shadow: 0 0 26px color-mix(in srgb, var(--accent-2) 40%, transparent), 0 6px 18px rgba(0, 0, 0, 0.35);
+          animation: skipGlow 2.8s ease-in-out infinite;
+          transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
         }
         :global(#intro .skip:hover) {
-          background: var(--accent);
-          color: var(--bg);
-          border-style: solid;
           transform: translateY(-2px);
+          filter: brightness(1.1);
+          box-shadow: 0 0 42px color-mix(in srgb, var(--accent-2) 65%, transparent), 0 10px 24px rgba(0, 0, 0, 0.4);
         }
-        .skip-note { font-size: 11.5px; letter-spacing: 0.06em; }
+        @keyframes skipGlow {
+          0%, 100% { box-shadow: 0 0 22px color-mix(in srgb, var(--accent-2) 32%, transparent), 0 6px 18px rgba(0, 0, 0, 0.35); }
+          50% { box-shadow: 0 0 38px color-mix(in srgb, var(--accent-2) 58%, transparent), 0 6px 18px rgba(0, 0, 0, 0.35); }
+        }
+        .skip-note { font-size: 11.5px; letter-spacing: 0.06em; color: color-mix(in srgb, var(--accent-2) 70%, var(--ink-dim)); }
 
         @media (max-width: 820px) {
           :global(#intro .sheet) { padding: 22px 18px 18px; }
