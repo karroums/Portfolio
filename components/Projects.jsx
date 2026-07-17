@@ -105,7 +105,7 @@ function FileReadme({ item, onClose }) {
         }
         :global(#projects .fm-win) {
           width: min(680px, 100%);
-          max-height: 86vh;
+          max-height: 86vh; max-height: 86dvh;
           display: flex; flex-direction: column;
           background: var(--bg-soft);
           border: 1px solid var(--line);
@@ -139,6 +139,11 @@ function FileReadme({ item, onClose }) {
         .fm-details { font-size: 14.5px; line-height: 1.7; }
         .fm-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
         .fm-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+        @media (max-width: 480px) {
+          .fm-body { padding: 18px 16px 22px; }
+          .fm-body h3 { font-size: 20px; }
+        }
       `}</style>
     </motion.div>
   );
@@ -323,6 +328,11 @@ export default function Projects() {
           @media (max-width: 700px) {
             .body { padding: 18px; }
             .count { display: none; }
+          }
+
+          /* no hover on touch — keep the readme hint visible */
+          @media (hover: none) {
+            .fopen { opacity: 1; transform: none; }
           }
         `}</style>
       </div>

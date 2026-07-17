@@ -12,7 +12,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   background: var(--bg);
@@ -26,6 +26,11 @@ body {
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 64px 64px;
   background-attachment: fixed;
+}
+
+/* iOS Safari mishandles fixed body backgrounds — let the grid scroll there */
+@supports (-webkit-touch-callout: none) {
+  body { background-attachment: scroll; }
 }
 
 ::selection { background: var(--accent); color: var(--bg); }
@@ -100,4 +105,16 @@ section:first-of-type { border-top: none; }
 
 @media (max-width: 700px) {
   section { padding: 70px 0; }
+}
+
+@media (max-width: 480px) {
+  .wrap { padding: 0 16px; }
+  section { padding: 56px 0; }
+  body { background-size: 48px 48px; }
+  .card { padding: 18px; }
+}
+
+/* touch devices: hover lifts never release — keep cards flat */
+@media (hover: none) {
+  .card:hover { transform: none; }
 }

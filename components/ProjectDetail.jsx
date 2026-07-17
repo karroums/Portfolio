@@ -94,7 +94,7 @@ export default function ProjectDetail({ slug }) {
           backdrop-filter: blur(10px);
           border-bottom: 1px solid var(--line);
         }
-        :global(#part .brand) { font-size: 19px; }
+        :global(#part .brand) { font-size: 19px; white-space: nowrap; }
         .path { flex: 1; font-size: 12.5px; letter-spacing: 0.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         :global(#part .back) {
           font-size: 13px; padding: 8px 16px;
@@ -145,6 +145,14 @@ export default function ProjectDetail({ slug }) {
         @media (max-width: 700px) {
           .path { display: none; }
           :global(#part .pn) { grid-template-columns: 1fr; }
+          /* 16/7 gets too short at phone width — inline style needs the override */
+          :global(#part .hero-vp .vp) { aspect-ratio: 4 / 3 !important; }
+        }
+
+        @media (max-width: 480px) {
+          .bar { padding: 14px 16px; gap: 12px; }
+          :global(#part .brand) { font-size: 16px; }
+          :global(#part .back) { font-size: 11.5px; padding: 7px 12px; }
         }
       `}</style>
     </main>

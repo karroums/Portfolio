@@ -91,6 +91,8 @@ function CameraBack({ index, onClose, onStep }) {
         }
         :global(#hobbies .cam) {
           width: min(880px, 100%);
+          max-height: 92vh; max-height: 92dvh;
+          overflow-y: auto;
           background: #17171b;
           border: 1px solid #2e2e36;
           border-radius: 16px;
@@ -437,7 +439,7 @@ export default function Hobbies() {
       <style jsx>{`
         .runway { height: 300vh; position: relative; }
         .viewport {
-          position: sticky; top: 0; height: 100vh;
+          position: sticky; top: 0; height: 100vh; height: 100svh;
           overflow: hidden;
           display: flex; flex-direction: column;
           justify-content: center;
@@ -762,6 +764,23 @@ export default function Hobbies() {
           .field-grid { grid-template-columns: 1fr; }
           .bird-card { border-right: none; border-bottom: 1px solid var(--line); }
           :global(#hobbies .hint) { font-size: 11px; }
+        }
+
+        @media (max-width: 520px) {
+          .viewport { gap: 14px; padding-top: 54px; }
+          .bag { padding: 10px 14px; gap: 8px; }
+          .bag-chip { padding: 5px 12px; }
+          .cell { width: clamp(150px, 46vw, 190px); }
+          :global(#hobbies .staff) { min-height: 150px; gap: 24px; padding-right: 16px; }
+          .staff-lines { top: 24px; height: 68px; }
+          .clef { font-size: 64px; line-height: 68px; }
+          .note-img { width: clamp(60px, 9vh, 84px); }
+          .stem { top: -40px; height: 44px; }
+          .note-ph.low { margin-top: 22px; }
+          .note-ph.low .stem { bottom: -40px; }
+          .note-cap { font-size: 10px; }
+          :global(#hobbies .hint) { font-size: 10px; letter-spacing: 0.08em; max-width: 92vw; white-space: normal; text-align: center; }
+          .bird-card, .trackside { padding: 20px 16px; }
         }
       `}</style>
     </section>

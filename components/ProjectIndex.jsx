@@ -102,7 +102,7 @@ export default function ProjectIndex() {
           backdrop-filter: blur(10px);
           border-bottom: 1px solid var(--line);
         }
-        :global(#index .brand) { font-size: 19px; }
+        :global(#index .brand) { font-size: 19px; white-space: nowrap; }
         .path { flex: 1; font-size: 12.5px; letter-spacing: 0.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         :global(#index .back) {
           font-size: 13px; padding: 8px 16px;
@@ -201,6 +201,18 @@ export default function ProjectIndex() {
           .path { display: none; }
           :global(#index .grid) { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
           .cmd-note { display: none; }
+        }
+
+        @media (max-width: 480px) {
+          .bar { padding: 14px 16px; gap: 12px; }
+          :global(#index .brand) { font-size: 16px; }
+          :global(#index .back) { font-size: 11.5px; padding: 7px 12px; }
+          .cmdbar { padding: 8px 10px; gap: 6px; }
+          .ftab { font-size: 11.5px; padding: 6px 10px; }
+          :global(#index .grid) { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+          .plate { min-height: 62px; padding: 10px 10px; }
+          .plate h3 { font-size: 13.5px; }
+          .plate-sub { font-size: 9px; }
         }
       `}</style>
     </main>

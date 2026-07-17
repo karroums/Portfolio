@@ -128,6 +128,17 @@ function TitleBlock({ tb }) {
           .tb-appr, .tb-notes { border-right: none; border-bottom: 1px solid var(--line); min-width: 0; }
           .tb-main { min-width: 0; }
         }
+
+        @media (max-width: 480px) {
+          .tblock { font-size: 12px; }
+          .tb-appr-head, .tb-appr-row { grid-template-columns: 72px 1fr 60px; gap: 6px; padding: 5px 10px; font-size: 11px; }
+          .tb-cell { padding: 5px 10px; }
+          .tb-notes { padding: 8px 10px; }
+          .tb-note { font-size: 10.5px; }
+          .tb-title strong { font-size: 15px; }
+          .tb-strip { flex-wrap: wrap; gap: 6px 14px; }
+          .tb-val { font-size: 12px; }
+        }
       `}</style>
     </div>
   );
@@ -294,6 +305,18 @@ export default function Hero() {
           :global(#intro .skip) { font-size: 13px; padding: 9px 16px; }
           .skip-note { font-size: 10px; }
           .zones-side { display: none; }
+        }
+
+        @media (max-width: 480px) {
+          :global(#intro .sheet) { padding: 16px 12px 14px; box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--line); }
+          :global(#intro .view h1) { font-size: clamp(44px, 15vw, 64px); }
+          .zones-top { display: none; }
+          .sheet-head { font-size: 10.5px; }
+          :global(#intro .dim-line) { max-width: 100%; }
+          .dl-num { font-size: 11.5px; }
+          :global(#intro .tb-anchor) { gap: 18px; }
+          .skip-box { width: 100%; }
+          :global(#intro .skip) { width: 100%; justify-content: center; }
         }
       `}</style>
     </section>

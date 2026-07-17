@@ -32,6 +32,7 @@ function readClock() {
 export default function Clock() {
   const [state, setState] = useState(null);
 
+  // Render nothing until mounted to avoid SSR/timezone hydration mismatch.
   useEffect(() => {
     const tick = () => setState(readClock());
     tick();
@@ -39,29 +40,46 @@ export default function Clock() {
     return () => clearInterval(id);
   }, []);
 
-  // Render nothing until mounted to avoid SSR/timezone hydration mismatch.
-  if (!state) return <div className="mono" style={{ minWidth: 260, height: 22 }} />;
-
-  const label = state.open ? presence.statusOpen : presence.statusClosed;
+  const label = state?.open ? presence.statusOpen : presence.statusClosed;
 
   return (
-    <div className="mono" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, whiteSpace: "nowrap" }}>
-      <span className="dim">{presence.location}</span>
-      <span className="dim">·</span>
-      <span className="amber">{state.time}</span>
-      <span className="dim">·</span>
-      <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
-        <span
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: "50%",
-            background: state.open ? "#4ade80" : "var(--ink-dim)",
-            boxShadow: state.open ? "0 0 8px #4ade80" : "none",
-          }}
-        />
-        <span className="dim">{label}</span>
-      </span>
+    <div className={`clock mono ${state ? "" : "ghost"}`}>
+      {state && (
+        <>
+          <span className="dim loc">{presence.location}</span>
+          <span className="dim loc">·</span>
+          <span className="amber">{state.time}</span>
+          <span className="dim stat">·</span>
+          <span className="avail stat">
+            <span
+              className="avail-dot"
+              style={{
+                background: state.open ? "#4ade80" : "var(--ink-dim)",
+                boxShadow: state.open ? "0 0 8px #4ade80" : "none",
+              }}
+            />
+            <span className="dim">{label}</span>
+          </span>
+        </>
+      )}
+
+      <style jsx>{`
+        .clock { display: flex; align-items: center; gap: 10px; font-size: 15px; white-space: nowrap; min-width: 0; }
+        .clock.ghost { min-width: 260px; height: 22px; }
+        .avail { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .avail .dim { overflow: hidden; text-overflow: ellipsis; }
+        .avail-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+        @media (max-width: 760px) {
+          .clock { font-size: 13px; gap: 8px; }
+          .clock.ghost { min-width: 150px; }
+          .loc { display: none; }
+        }
+        @media (max-width: 480px) {
+          .clock.ghost { min-width: 70px; }
+          .stat { display: none; }
+        }
+      `}</style>
     </div>
   );
 }

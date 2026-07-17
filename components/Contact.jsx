@@ -143,6 +143,15 @@ export default function Contact() {
             .bigmail .addr { white-space: normal; word-break: break-all; }
             .eod-text { font-size: 9px; }
           }
+
+          @media (max-width: 480px) {
+            .dl { display: none; }
+            .bigmail { gap: 0; }
+            :global(#contact .stamp) { padding: 9px 16px; }
+            .stamp-big { font-size: 20px; }
+            .scard { padding: 14px; }
+            .eod { margin-top: 52px; gap: 10px; }
+          }
         `}</style>
       </div>
     </section>

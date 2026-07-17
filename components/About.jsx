@@ -433,6 +433,16 @@ export default function About() {
             .xp-node.down .xp-lab { top: 24px; }
             .xp-row { margin-top: 40px; margin-bottom: 34px; }
           }
+
+          @media (max-width: 480px) {
+            .pcard { padding: 18px 16px; }
+            .p-stat { grid-template-columns: 78px 1fr 24px; gap: 8px; }
+            .lede { margin-bottom: 40px; }
+            .xp-lab { font-size: 9px; max-width: 64px; }
+            .xp-lab b { font-size: 9.5px; }
+            .here { font-size: 7.5px; letter-spacing: 0.16em; }
+            .xp { margin-top: 52px; }
+          }
         `}</style>
       </div>
     </section>

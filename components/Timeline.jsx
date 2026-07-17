@@ -27,7 +27,10 @@ export default function Timeline() {
         <Reveal>
           <p className="sec-label">§ 03 / background</p>
           <h2 className="sec-title">education + experience</h2>
-          <p className="sec-note">◢ hover an entry — the dossier updates on the left.</p>
+          <p className="sec-note">
+            <span className="note-desktop">◢ hover an entry — the dossier updates on the left.</span>
+            <span className="note-mobile">◢ tap an entry — it expands in place.</span>
+          </p>
         </Reveal>
 
         <div className="bg-grid">
@@ -259,9 +262,13 @@ export default function Timeline() {
           .row-detail { display: none; grid-column: 1 / -1; font-size: 13.5px; line-height: 1.6; }
           .row-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
+          .note-mobile { display: none; }
+
           @media (max-width: 880px) {
             .bg-grid { grid-template-columns: 1fr; gap: 0; }
             .detail-col { display: none; }
+            .note-desktop { display: none; }
+            .note-mobile { display: inline; }
             .row { grid-template-columns: 38px 1fr auto; gap: 12px; }
             .monogram { width: 34px; height: 34px; font-size: 10.5px; }
             .row-arrow { display: none; }
