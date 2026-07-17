@@ -4,3 +4,7 @@ out/
 .DS_Store
 npm-debug.log*
 .env*
+
+# private documents — never commit
+public/resume.pdf
+public/pdfs/
